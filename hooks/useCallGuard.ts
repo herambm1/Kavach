@@ -7,7 +7,8 @@ import { buildReport, type TimelineEntry } from "@/lib/report";
 import { applyChunk, dismiss, initialSmoothing, type SmoothingState } from "@/lib/smoothing";
 import { beep, isOwnAudioPlaying, speak, stopSpeaking } from "@/lib/speak";
 import { loadSettings } from "@/lib/storage";
-import type { AnalyzeResponse, Tactic } from "@/lib/types";
+import { shouldRunVoiceCheck } from "@/lib/throttle";
+import type { AnalyzeResponse, Tactic, VoiceReport } from "@/lib/types";
 import { createFrameGrabber, type FrameGrabber } from "@/lib/video/frame";
 import type { TranscriptLine } from "@/components/AnnotatedTranscript";
 
@@ -47,6 +48,11 @@ export function useCallGuard() {
   const queue = useRef<Promise<void>>(Promise.resolve());
   const pending = useRef(0);
   const spoke = useRef(false);
+  const previousPcm = useRef<Float32Array | null>(null);
+  const lastScore = useRef(0);
+  const voiceOff = useRef(false);
+  const [voice, setVoice] = useState<VoiceReport | null>(null);
+  const [voiceUnavailable, setVoiceUnavailable] = useState(false);
 
   const teardown = useCallback(() => {
     capture.current?.stop();
@@ -67,10 +73,21 @@ export function useCallGuard() {
   }, [status]);
 
   const handleChunk = useCallback(async (chunk: CapturedChunk) => {
+    const before = previousPcm.current;
+    previousPcm.current = chunk.pcm;
     if (chunk.muted || chunk.silent) return;
+    const settings = loadSettings();
+    const speakerId = settings.enrolled[0]?.speakerId;
+    const runVoiceCheck = !voiceOff.current && before !== null && shouldRunVoiceCheck(chunk.index, lastScore.current);
     const frame = grabber.current ? await grabber.current.grab() : null;
-    const result = await analyzePcm(chunk.pcm, { context: buildContext(transcripts.current), frame });
+    const result = await analyzePcm(chunk.pcm, { context: buildContext(transcripts.current), frame, previous: before, runVoiceCheck, speakerId });
     transcripts.current.push(result.transcript);
+    lastScore.current = result.signals.language ?? 0;
+    if (result.unavailable.includes("ai_voice")) {
+      voiceOff.current = true;
+      setVoiceUnavailable(true);
+    }
+    if (result.voice.status === "ok") setVoice(result.voice);
     const next = applyChunk(smoothingRef.current, result.level, result.firedSignals.length);
     smoothingRef.current = next;
     setSmoothing(next);
@@ -130,6 +147,11 @@ export function useCallGuard() {
       smoothingRef.current = initialSmoothing;
       transcripts.current = [];
       spoke.current = false;
+      previousPcm.current = null;
+      lastScore.current = 0;
+      voiceOff.current = false;
+      setVoice(null);
+      setVoiceUnavailable(false);
       setSmoothing(initialSmoothing);
       setDismissed(false);
       setLines([]);
@@ -213,5 +235,5 @@ export function useCallGuard() {
     date: new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }),
   });
 
-  return { status, error, level, latched: smoothing.latched, dismissed, latest, lines, timeline, levels, seconds, alertMessage, alertedAt, busyAlert, report, start, stop, dismissScam, sendAlert };
+  return { status, error, level, latched: smoothing.latched, dismissed, latest, lines, timeline, levels, seconds, alertMessage, alertedAt, busyAlert, report, voice, voiceUnavailable, start, stop, dismissScam, sendAlert };
 }

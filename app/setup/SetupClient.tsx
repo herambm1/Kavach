@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/Button";
 import { CaseHeader } from "@/components/CaseHeader";
 import { QrCode } from "@/components/QrCode";
+import { VoiceEnroll } from "@/components/VoiceEnroll";
 import { useSettings } from "@/hooks/useSettings";
 import { randomId, saveSettings, type Settings } from "@/lib/storage";
 
@@ -128,6 +129,13 @@ export function SetupClient() {
               </p>
             </>
           )}
+        </div>
+      </section>
+      <section className="mt-12 grid gap-8 border-t border-ink pt-6 lg:grid-cols-[80px_1fr]" aria-labelledby="s3">
+        <span className="font-display text-[56px] font-semibold leading-none text-trust">3</span>
+        <div>
+          <h2 id="s3" className="font-display text-[32px] font-semibold leading-[38px]">Save a family voice</h2>
+          <VoiceEnroll settings={value} />
         </div>
       </section>
     </>

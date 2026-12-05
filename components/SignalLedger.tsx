@@ -1,6 +1,6 @@
-import type { Signals } from "@/lib/types";
+import type { Signals, VoiceReport } from "@/lib/types";
 
-export type RowStatus = "CHECKED" | "NOT SET UP" | "UNAVAILABLE";
+export type RowStatus = "CHECKED" | "WAITING" | "NOT SET UP" | "UNAVAILABLE";
 
 export interface LedgerRow {
   name: string;
@@ -10,47 +10,53 @@ export interface LedgerRow {
   weight?: number;
 }
 
-/** Build the four ledger rows from the latest signals and what could run. */
-export function buildLedger(
-  signals: Signals | null,
-  opts: { video: RowStatus; voice: RowStatus; family: RowStatus },
-): LedgerRow[] {
-  const pct = (n: number) => (n >= 0.75 ? "Strong signs" : n >= 0.5 ? "Some signs" : "No signs");
+export interface LedgerInput {
+  signals: Signals | null;
+  /** Latest voice report with a reading (kept across chunks that had none). */
+  voice: VoiceReport | null;
+  voiceUnavailable: boolean;
+  videoUnavailable: boolean;
+  /** True when a family voice has been enrolled. */
+  enrolled: boolean;
+}
+
+const strength = (n: number) => (n >= 0.75 ? "Strong signs" : n >= 0.5 ? "Some signs" : "No signs");
+
+/** Build the four ledger rows from what has been read so far. */
+export function buildLedger({ signals, voice, voiceUnavailable, videoUnavailable, enrolled }: LedgerInput): LedgerRow[] {
   const language = signals?.language;
-  const aiVoice = signals?.aiVoice;
   const aiFace = signals?.aiFace;
+  const aiScore = voice?.status === "ok" ? voice.aiVoiceScore : undefined;
+  const decision = voice?.status === "ok" ? voice.speakerDecision : undefined;
+
+  const voiceRow: LedgerRow = voiceUnavailable
+    ? { name: "Fake AI voice", status: "UNAVAILABLE", reading: "Not checked" }
+    : aiScore === undefined
+      ? { name: "Fake AI voice", status: "WAITING", reading: "Needs about 20 seconds of speech" }
+      : { name: "Fake AI voice", status: "CHECKED", reading: aiScore >= 0.6 ? "May be an AI voice" : "No signs", weight: aiScore };
+
+  const familyRow: LedgerRow = !enrolled
+    ? { name: "Family voice", status: "NOT SET UP", reading: "Add a family voice in Family setup" }
+    : voiceUnavailable
+      ? { name: "Family voice", status: "UNAVAILABLE", reading: "Not checked" }
+      : decision === undefined
+        ? { name: "Family voice", status: "WAITING", reading: "Needs about 20 seconds of speech" }
+        : decision === "no_match"
+          ? { name: "Family voice", status: "CHECKED", reading: "Does not match the saved voice", weight: 1 }
+          : { name: "Family voice", status: "CHECKED", reading: "Matches the saved voice" };
+
   return [
     {
       name: "Scam script",
-      status: language === undefined ? "UNAVAILABLE" : "CHECKED",
-      reading: language === undefined ? "Waiting for words" : pct(language),
+      status: language === undefined ? "WAITING" : "CHECKED",
+      reading: language === undefined ? "Waiting for words" : strength(language),
       weight: language,
     },
-    {
-      name: "Fake AI voice",
-      status: opts.voice,
-      reading: opts.voice !== "CHECKED" ? "Not checked" : aiVoice === undefined ? "No clear reading" : aiVoice >= 0.6 ? "May be an AI voice" : "No signs",
-      weight: aiVoice,
-    },
-    {
-      name: "Suspicious video",
-      status: opts.video,
-      reading: opts.video !== "CHECKED" ? "Not checked" : aiFace === undefined ? "No picture yet" : pct(aiFace),
-      weight: aiFace,
-    },
-    {
-      name: "Family voice",
-      status: opts.family,
-      reading:
-        opts.family === "NOT SET UP"
-          ? "Add a family voice in Family setup"
-          : opts.family === "UNAVAILABLE"
-            ? "Not checked"
-            : signals?.speakerMismatch
-              ? "Does not match the saved voice"
-              : "Matches the saved voice",
-      weight: signals?.speakerMismatch ? 1 : undefined,
-    },
+    voiceRow,
+    videoUnavailable
+      ? { name: "Suspicious video", status: "UNAVAILABLE", reading: "No picture shared" }
+      : { name: "Suspicious video", status: aiFace === undefined ? "WAITING" : "CHECKED", reading: aiFace === undefined ? "No picture yet" : strength(aiFace), weight: aiFace },
+    familyRow,
   ];
 }
 

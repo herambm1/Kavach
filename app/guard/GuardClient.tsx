@@ -9,6 +9,7 @@ import { LevelMeter } from "@/components/LevelMeter";
 import { ScamTakeover } from "@/components/ScamTakeover";
 import { buildLedger, SignalLedger } from "@/components/SignalLedger";
 import { StatusRing } from "@/components/StatusRing";
+import { voiceAdvice } from "@/lib/advice";
 import { TACTIC_COPY } from "@/lib/copy";
 import { useCallGuard } from "@/hooks/useCallGuard";
 import { useSettings } from "@/hooks/useSettings";
@@ -70,7 +71,7 @@ export function GuardClient() {
       <>
         {showScam && (
           <ScamTakeover
-            reason={g.latest?.reasonPlain ?? ""}
+            reason={[g.latest?.reasonPlain, voiceAdvice(g.voice, settings.enrolled[0]?.label)].filter(Boolean).join(" ")}
             contactName={settings.contactName}
             busy={g.busyAlert}
             onAlert={() => void g.sendAlert()}
@@ -81,7 +82,7 @@ export function GuardClient() {
           <div>
             <StatusRing level={g.level} seconds={g.seconds} />
             <h1 className={`mt-6 font-display text-[40px] font-semibold leading-[44px] ${g.level === "warning" ? "text-caution" : ""}`}>{headline}</h1>
-            {g.level !== "listening" && topReason && <p className="mt-3 text-[24px] leading-[34px]">{topReason}</p>}
+            {g.level !== "listening" && topReason && <p className="mt-3 text-[24px] leading-[34px]">{[topReason, voiceAdvice(g.voice, settings.enrolled[0]?.label)].filter(Boolean).join(" ")}</p>}
             {g.level === "listening" && <p className="mt-3 text-ink-2">No scam signs found yet. Keep your call going and stay alert.</p>}
             <div className="mt-6">
               <LevelMeter history={g.levels} />
@@ -100,7 +101,7 @@ export function GuardClient() {
             <h2 className="label-mono mb-2 mt-10 text-ink-2">What each check found</h2>
             <SignalLedger
               compact
-              rows={buildLedger(g.latest?.signals ?? null, { video: g.latest?.unavailable.includes("suspicious_video") ? "UNAVAILABLE" : "CHECKED", voice: "UNAVAILABLE", family: "NOT SET UP" })}
+              rows={buildLedger({ signals: g.latest?.signals ?? null, voice: g.voice, voiceUnavailable: g.voiceUnavailable, videoUnavailable: !!g.latest?.unavailable.includes("suspicious_video"), enrolled: settings.enrolled.length > 0 })}
             />
             {g.latest && g.latest.tactics.length > 0 && (
               <p className="mt-4 text-[15px] leading-[22px] text-ink-2">

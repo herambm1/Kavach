@@ -51,6 +51,15 @@ export interface FusionResult {
 
 export type SignalName = "scam_script" | "ai_voice" | "suspicious_video" | "family_voice";
 
+/** What the voice checks (Detectif) did for one chunk. */
+export interface VoiceReport {
+  status: "ok" | "no_speech" | "unavailable" | "skipped";
+  aiVoiceScore?: number;
+  speakerDecision?: "match" | "no_match";
+  /** The saved family voice is missing on the server: enrol again. */
+  reenrol?: boolean;
+}
+
 /** Response body of POST /api/analyze. */
 export interface AnalyzeResponse {
   level: Level;
@@ -62,6 +71,7 @@ export interface AnalyzeResponse {
   claimedIdentity: string | null;
   demand: string | null;
   visualRedFlags: string[];
+  voice: VoiceReport;
   /** Checks that could not run, e.g. "ai_voice". */
   unavailable: string[];
   latencyMs: number;

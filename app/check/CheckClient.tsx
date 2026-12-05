@@ -6,8 +6,13 @@ import { Button } from "@/components/Button";
 import { CaseHeader } from "@/components/CaseHeader";
 import { ChunkStrip, type ChunkCell } from "@/components/ChunkStrip";
 import { buildLedger, SignalLedger } from "@/components/SignalLedger";
+import { useSettings } from "@/hooks/useSettings";
+import { shouldRunVoiceCheck } from "@/lib/throttle";
+import { voiceAdvice } from "@/lib/advice";
+import type { VoiceReport } from "@/lib/types";
 import { VerdictStamp } from "@/components/VerdictStamp";
 import { decodeFileToChunks } from "@/lib/audio/decodeFile";
+import { loadSettings } from "@/lib/storage";
 import { analyzePcm, buildContext } from "@/lib/client/analyze";
 import { applyChunk, initialSmoothing, type SmoothingState } from "@/lib/smoothing";
 import type { AnalyzeResponse, Level, Tactic } from "@/lib/types";
@@ -29,6 +34,9 @@ export function CheckClient() {
   const [message, setMessage] = useState("");
   const [dragging, setDragging] = useState(false);
   const runId = useRef(0);
+  const settings = useSettings();
+  const [voice, setVoice] = useState<VoiceReport | null>(null);
+  const [voiceUnavailable, setVoiceUnavailable] = useState(false);
 
   const run = useCallback(async (label: string, load: () => Promise<ArrayBuffer>) => {
     const id = ++runId.current;
@@ -39,6 +47,8 @@ export function CheckClient() {
     setLines([]);
     setLatest(null);
     setFinal(initialSmoothing);
+    setVoice(null);
+    setVoiceUnavailable(false);
     try {
       const chunks = await decodeFileToChunks(await load());
       if (id !== runId.current) return;
@@ -49,6 +59,9 @@ export function CheckClient() {
 
       let smoothing = initialSmoothing;
       const transcripts: string[] = [];
+      const speakerId = loadSettings().enrolled[0]?.speakerId;
+      let lastScore = 0;
+      let voiceOff = false;
       for (let i = 0; i < chunks.length; i++) {
         if (id !== runId.current) return;
         if (isSilent(chunks[i])) {
@@ -57,9 +70,16 @@ export function CheckClient() {
           continue;
         }
         try {
-          const result = await analyzePcm(chunks[i], { context: buildContext(transcripts) });
+          const runVoiceCheck = !voiceOff && i > 0 && shouldRunVoiceCheck(i, lastScore);
+          const result = await analyzePcm(chunks[i], { context: buildContext(transcripts), previous: i > 0 ? chunks[i - 1] : null, runVoiceCheck, speakerId });
           if (id !== runId.current) return;
           transcripts.push(result.transcript);
+          lastScore = result.signals.language ?? 0;
+          if (result.unavailable.includes("ai_voice")) {
+            voiceOff = true;
+            setVoiceUnavailable(true);
+          }
+          if (result.voice.status === "ok") setVoice(result.voice);
           smoothing = applyChunk(smoothing, result.level, result.firedSignals.length);
           const shown: Level = smoothing.level;
           cellState = cellState.map((c, j) => (j === i ? { status: "done", level: shown } : c));
@@ -189,7 +209,7 @@ export function CheckClient() {
                         ? "No scam signs found yet."
                         : "Listening for scam signs"}
               </h2>
-              {latest?.reasonPlain && <p className="mt-2 max-w-[64ch] text-ink-2">{latest.reasonPlain}</p>}
+              {latest?.reasonPlain && <p className="mt-2 max-w-[64ch] text-ink-2">{[latest.reasonPlain, voiceAdvice(voice, settings.enrolled[0]?.label)].filter(Boolean).join(" ")}</p>}
             </div>
             {phase !== "decoding" && <VerdictStamp level={final.level} />}
           </div>
@@ -223,7 +243,7 @@ export function CheckClient() {
             <div>
               <h3 className="label-mono mb-2 text-ink-2">What each check found</h3>
               <SignalLedger
-                rows={buildLedger(latest?.signals ?? null, { video: "UNAVAILABLE", voice: "UNAVAILABLE", family: "NOT SET UP" })}
+                rows={buildLedger({ signals: latest?.signals ?? null, voice, voiceUnavailable, videoUnavailable: true, enrolled: settings.enrolled.length > 0 })}
               />
               <p className="mt-4 text-[15px] leading-[22px] text-ink-2">
                 Kavach never says a call is safe. If anything feels wrong, hang up and call back on a saved number. Helpline 1930.
