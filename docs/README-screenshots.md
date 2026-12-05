@@ -1,15 +1,13 @@
-# Screenshots to capture for the README
+# Screenshots
 
-Capture these four after the final deploy, on the live Vercel URL. Use Chrome at 1440 px wide, browser zoom 100%, and save them in this `docs/` folder with the exact names below (the README already links to them).
+The images in this folder are used by the main README. They were captured from the running app at 1440 px wide with headless Chrome:
 
-| # | File name | Page | What must be visible |
-|---|---|---|---|
-| 1 | `01-landing-hero.png` | `/` | The top of the page: masthead, the headline "The voice sounds real. The script never is.", both buttons, and the annotated example call with the red SCAM stamp. |
-| 2 | `02-check-scam-verdict.png` | `/check` | Run "Fake police call". Capture once the run has finished: the SCAM stamp, the coloured 10-second strip, the annotated transcript and the "What each check found" ledger. |
-| 3 | `03-guard-takeover.png` | `/guard` | The full-screen red "HANG UP NOW" screen. To trigger it, open a tab playing the fake police sample, press "Guard my call", share that tab with audio, and wait for the takeover. |
-| 4 | `04-status-all-pass.png` | `/status` | The heading "All checks pass" and every row showing PASS. Press "Run the checks again" first so the time is fresh. |
+| File | Page | Notes |
+|---|---|---|
+| `01-landing-hero.png` | `/` | Masthead and hero, after the example call has played |
+| `02-check-scam-verdict.png` | `/check` | A real run of the "Fake police call" sample through Gemini and Detectif |
+| `03-guard-takeover.png` | `/` (section 04) | The alarm screen component, rendered inert |
+| `04-status-all-pass.png` | `/status` | All health checks passing |
+| `05-pipeline.png` | `/how-it-works` | Architecture diagram and the five steps |
 
-Tips:
-- Hide bookmarks bars and other tabs so only the page shows.
-- Do not include your address bar if it contains a private URL.
-- Never capture a screen that shows an API key. `/status` never prints key values, so it is safe.
+To recapture, run the app locally with valid keys, open each page at 1440 px width and save over the same file names. For a true live-guard shot, share a tab playing the fake police sample on `/guard` and wait for the red takeover.

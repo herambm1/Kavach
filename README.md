@@ -253,10 +253,27 @@ npm run check -- https://YOUR-VERCEL-URL.vercel.app   # smoke test: every page a
 
 ### Screenshots
 
-<!-- TODO: capture these four (see docs/README-screenshots.md) and save them in docs/ so they show here. -->
+**The landing page.** A noir detective hero, with a scripted example call annotated the way Kavach annotates a real one.
 
-| | |
-|---|---|
+![Landing hero: night skyline, detective under a street lamp, annotated example call and round verdict stamp](docs/01-landing-hero.png)
+
+**A real result from `/check`.** The "Fake police call" sample, run through the live pipeline: the timeline strip goes from Caution to Scam, the transcript is annotated with the tactics heard, the claimed identity and the demand are extracted, and the signal ledger shows which checks ran (video is correctly shown as unavailable because an audio file has no picture).
+
+![Check a recording: SCAM verdict stamp, caution-to-scam timeline, annotated transcript and signal ledger](docs/02-check-scam-verdict.png)
+
+**The alarm screen.** What a frightened user sees when a scam is confirmed: one instruction, one reason, one fact, and one button to alert family. (This is the same `TakeoverContent` component the live guard uses, shown inert on the landing page.)
+
+![The red HANG UP NOW alarm screen with an Alert button](docs/03-guard-takeover.png)
+
+**The pipeline.** Call tab to 10-second chunks, three parallel checks, fusion, a verdict confirmed over two chunks, then a spoken warning, a family alarm and the 1930 report.
+
+![Architecture diagram: call tab, chunks, Gemini, Aletheia and Eidos, fusion, verdict, alarms](docs/05-pipeline.png)
+
+**Live system status.** Every service check run against the deployed keys, all passing, with no key values shown.
+
+![System status page showing All checks pass](docs/04-status-all-pass.png)
+
+---|---|
 | ![Landing hero](docs/01-landing-hero.png) | ![Check a recording, scam verdict](docs/02-check-scam-verdict.png) |
 | ![Guard, red takeover](docs/03-guard-takeover.png) | ![Status, all checks pass](docs/04-status-all-pass.png) |
 
