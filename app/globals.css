@@ -63,3 +63,42 @@ body {
     transition: none !important;
   }
 }
+
+/* Annotated transcript: manipulative phrases get a red underline that draws in. */
+mark[data-tactic] {
+  background: linear-gradient(var(--signal), var(--signal)) left bottom / 100% 2px no-repeat;
+  color: inherit;
+  padding-bottom: 4px;
+  animation: underline-draw 400ms ease-out both;
+}
+
+@keyframes underline-draw {
+  from {
+    background-size: 0 2px;
+  }
+  to {
+    background-size: 100% 2px;
+  }
+}
+
+@keyframes ring-breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+.breathe {
+  animation: ring-breathe 2.4s ease-in-out infinite;
+}
+
+.label-mono {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}

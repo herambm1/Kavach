@@ -2,7 +2,8 @@ import { GoogleGenAI, Type } from "@google/genai";
 import { buildUserPrompt, SYSTEM_PROMPT } from "./prompts";
 import { TACTICS, type GeminiResult, type Tactic } from "./types";
 
-const TIMEOUT_MS = 8000;
+/** Real speech chunks take 5-10 s on Flash; 20 s stays inside the 30 s function limit. */
+const TIMEOUT_MS = 20000;
 
 const RESPONSE_SCHEMA = {
   type: Type.OBJECT,
@@ -32,6 +33,13 @@ export interface AnalyzeChunkInput {
 const clamp01 = (n: unknown) => (typeof n === "number" && Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : 0);
 const orNull = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : null);
 
+/** Product rule: never tell a user a call is safe or genuine. */
+const REASSURING = /b(safe|genuine|legit|legitimate|authentic)b/i;
+
+export function sanitizeReason(reason: string): string {
+  return REASSURING.test(reason) ? "No scam signs found yet." : reason;
+}
+
 /** Coerce raw model JSON into a safe GeminiResult. Exported for tests. */
 export function normalizeResult(raw: unknown, hasFrame: boolean): GeminiResult {
   const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
@@ -47,7 +55,7 @@ export function normalizeResult(raw: unknown, hasFrame: boolean): GeminiResult {
     claimedIdentity: orNull(r.claimedIdentity),
     demand: orNull(r.demand),
     visualRedFlags: hasFrame && Array.isArray(r.visualRedFlags) ? r.visualRedFlags.filter((v) => typeof v === "string").slice(0, 5) : [],
-    reasonPlain: typeof r.reasonPlain === "string" ? r.reasonPlain.trim() : "",
+    reasonPlain: typeof r.reasonPlain === "string" ? sanitizeReason(r.reasonPlain.trim()) : "",
   };
 }
 

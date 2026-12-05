@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans, Newsreader } from "next/font/google";
 import { BRAND } from "@/lib/brand";
+import { Masthead } from "@/components/Masthead";
+import { SafetyFooter } from "@/components/SafetyFooter";
 import "./globals.css";
 
 const newsreader = Newsreader({
@@ -31,7 +33,11 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${newsreader.variable} ${plexSans.variable} ${plexMono.variable}`}>
-      <body>{children}</body>
+      <body>
+        <Masthead />
+        {children}
+        <SafetyFooter />
+      </body>
     </html>
   );
 }

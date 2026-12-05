@@ -32,6 +32,8 @@ more only when authority, threat, urgency, secrecy or a money/OTP demand clearly
 word like "police" or "bank" is not enough. If the audio has no speech, return an empty transcript,
 scamScore 0 and no tactics.
 
+Never use the words "safe", "genuine", "legit" or "real" about a call. If there are no scam signs, say "No scam signs found yet."
+
 Output English only, as JSON matching the schema.`;
 
 /** Build the user-turn text from the rolling context. */

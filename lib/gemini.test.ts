@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normalizeResult } from "./gemini";
+import { normalizeResult, sanitizeReason } from "./gemini";
 
 describe("normalizeResult", () => {
   it("clamps scores, drops unknown tactics and de-duplicates", () => {
@@ -24,5 +24,10 @@ describe("normalizeResult", () => {
     expect(r.scamScore).toBe(0);
     expect(r.claimedIdentity).toBeNull();
     expect(r.tactics).toEqual([]);
+  });
+
+  it("never lets reassuring words through", () => {
+    expect(sanitizeReason("Completely safe call.")).toBe("No scam signs found yet.");
+    expect(sanitizeReason("Fake police demand money.")).toBe("Fake police demand money.");
   });
 });
