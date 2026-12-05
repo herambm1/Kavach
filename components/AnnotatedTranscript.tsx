@@ -41,13 +41,13 @@ export function AnnotatedTranscript({ lines, large = false }: { lines: Transcrip
       {lines.map((line, i) => {
         const notes = line.notes ?? [...new Set(line.marks?.map((m) => m.tactic) ?? [])];
         return (
-          <li key={i} className="grid gap-x-6 gap-y-2 py-4 md:grid-cols-[1fr_220px]">
+          <li key={i} className="grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-2 py-4 md:grid-cols-[minmax(0,1fr)_220px]">
             <div>
               <p className="label-mono text-ink-2">
                 {line.time}
                 {line.speaker ? ` · ${line.speaker}` : ""}
               </p>
-              <p className={`mt-1 font-display ${large ? "text-[28px] leading-[38px]" : "text-[22px] leading-[32px]"}`}>
+              <p className={`mt-1 break-words font-display ${large ? "text-[28px] leading-[38px]" : "text-[22px] leading-[32px]"}`}>
                 {renderText(line)}
               </p>
             </div>

@@ -8,13 +8,13 @@ import { ChunkStrip, type ChunkCell } from "@/components/ChunkStrip";
 import { buildLedger, SignalLedger } from "@/components/SignalLedger";
 import { useSettings } from "@/hooks/useSettings";
 import { shouldRunVoiceCheck } from "@/lib/throttle";
-import { voiceAdvice } from "@/lib/advice";
-import type { VoiceReport } from "@/lib/types";
+import { headlineFor, maxLevel, voiceAdvice } from "@/lib/advice";
+import type { SignalName, VoiceReport } from "@/lib/types";
 import { VerdictStamp } from "@/components/VerdictStamp";
 import { decodeFileToChunks } from "@/lib/audio/decodeFile";
 import { loadSettings } from "@/lib/storage";
 import { analyzePcm, buildContext } from "@/lib/client/analyze";
-import { applyChunk, initialSmoothing, type SmoothingState } from "@/lib/smoothing";
+import { applyChunk, initialSmoothing } from "@/lib/smoothing";
 import type { AnalyzeResponse, Level, Tactic } from "@/lib/types";
 import { isSilent } from "@/lib/wav";
 import { SAMPLES } from "./samples";
@@ -30,7 +30,8 @@ export function CheckClient() {
   const [cells, setCells] = useState<ChunkCell[]>([]);
   const [lines, setLines] = useState<TranscriptLine[]>([]);
   const [latest, setLatest] = useState<AnalyzeResponse | null>(null);
-  const [final, setFinal] = useState<SmoothingState>(initialSmoothing);
+  /** Highest level reached while checking, with the signals and reason from that moment. */
+  const [peak, setPeak] = useState<{ level: Level; fired: SignalName[]; reason: string }>({ level: "listening", fired: [], reason: "" });
   const [message, setMessage] = useState("");
   const [dragging, setDragging] = useState(false);
   const runId = useRef(0);
@@ -46,7 +47,7 @@ export function CheckClient() {
     setCells([]);
     setLines([]);
     setLatest(null);
-    setFinal(initialSmoothing);
+    setPeak({ level: "listening", fired: [], reason: "" });
     setVoice(null);
     setVoiceUnavailable(false);
     try {
@@ -85,7 +86,7 @@ export function CheckClient() {
           cellState = cellState.map((c, j) => (j === i ? { status: "done", level: shown } : c));
           setCells(cellState);
           setLatest(result);
-          setFinal(smoothing);
+          setPeak((p) => (maxLevel(p.level, shown) !== p.level ? { level: shown, fired: result.firedSignals, reason: result.reasonPlain } : p));
           if (result.transcript) {
             const line: TranscriptLine = { time: timeLabel(i), text: result.transcript, notes: result.tactics as Tactic[] };
             setLines((prev) => [...prev, line]);
@@ -181,7 +182,7 @@ export function CheckClient() {
             </li>
           ))}
         </ul>
-        <p className="label-mono mt-3 text-ink-2">Samples use AI-generated voices.</p>
+        <p className="label-mono mt-3 text-ink-2">Samples use AI-generated voices, except the control, which is a real human voice.</p>
       </section>
 
       {phase === "error" && (
@@ -201,17 +202,21 @@ export function CheckClient() {
               <h2 className="mt-1 font-display text-[32px] font-semibold leading-[38px]">
                 {phase === "decoding"
                   ? "Reading the file"
-                  : final.level === "scam"
+                  : peak.level === "scam"
                     ? "Hang up. This is a scam."
-                    : final.level === "warning"
-                      ? "Be careful. This call has scam signs."
+                    : peak.level === "warning"
+                      ? headlineFor("warning", peak.fired)
                       : phase === "done"
                         ? "No scam signs found yet."
                         : "Listening for scam signs"}
               </h2>
-              {latest?.reasonPlain && <p className="mt-2 max-w-[64ch] text-ink-2">{[latest.reasonPlain, voiceAdvice(voice, settings.enrolled[0]?.label)].filter(Boolean).join(" ")}</p>}
+              {(peak.level !== "listening" ? peak.reason : latest?.reasonPlain) && (
+                <p className="mt-2 max-w-[64ch] text-ink-2">
+                  {[peak.level !== "listening" && peak.fired.includes("scam_script") ? peak.reason : "", voiceAdvice(voice, settings.enrolled[0]?.label), peak.level === "listening" ? latest?.reasonPlain : ""].filter(Boolean).join(" ")}
+                </p>
+              )}
             </div>
-            {phase !== "decoding" && <VerdictStamp level={final.level} />}
+            {phase !== "decoding" && <VerdictStamp level={peak.level} />}
           </div>
 
           <div className="mt-6">
@@ -235,7 +240,7 @@ export function CheckClient() {
             </dl>
           )}
 
-          <div className="mt-10 grid gap-10 lg:grid-cols-2">
+          <div className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-2">
             <div>
               <h3 className="label-mono mb-2 text-ink-2">What was said</h3>
               {lines.length > 0 ? <AnnotatedTranscript lines={lines} /> : <p className="text-ink-2">Words appear here as each part is checked.</p>}

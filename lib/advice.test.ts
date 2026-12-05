@@ -15,3 +15,19 @@ describe("voiceAdvice", () => {
     expect(voiceAdvice({ status: "ok", aiVoiceScore: 0.9 })).toContain("call them on their saved number");
   });
 });
+
+import { headlineFor, maxLevel } from "./advice";
+
+describe("headlineFor and maxLevel", () => {
+  it("does not call a voice-only caution a scam script", () => {
+    expect(headlineFor("warning", ["ai_voice"])).toBe("Be careful. This voice may be an AI copy.");
+    expect(headlineFor("warning", ["scam_script"])).toBe("Be careful. This call has scam signs.");
+    expect(headlineFor("warning", ["scam_script", "ai_voice"])).toBe("Be careful. This call has scam signs.");
+    expect(headlineFor("scam", [])).toBe("Scam signs were found.");
+  });
+
+  it("keeps the highest level", () => {
+    expect(maxLevel("listening", "warning")).toBe("warning");
+    expect(maxLevel("scam", "warning")).toBe("scam");
+  });
+});

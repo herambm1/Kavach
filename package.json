@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint .",
     "test": "vitest run --passWithNoTests",
-    "samples": "tsx --env-file=.env scripts/make-samples.ts"
+    "samples": "tsx --env-file=.env scripts/make-samples.ts",
+    "check": "tsx scripts/check.ts"
   },
   "dependencies": {
     "@google/genai": "^3.7.0",

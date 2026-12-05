@@ -9,7 +9,7 @@ import { LevelMeter } from "@/components/LevelMeter";
 import { ScamTakeover } from "@/components/ScamTakeover";
 import { buildLedger, SignalLedger } from "@/components/SignalLedger";
 import { StatusRing } from "@/components/StatusRing";
-import { voiceAdvice } from "@/lib/advice";
+import { headlineFor, voiceAdvice } from "@/lib/advice";
 import { TACTIC_COPY } from "@/lib/copy";
 import { useCallGuard } from "@/hooks/useCallGuard";
 import { useSettings } from "@/hooks/useSettings";
@@ -64,8 +64,7 @@ export function GuardClient() {
 
   if (g.status === "guarding") {
     const showScam = g.level === "scam" && !g.dismissed;
-    const headline =
-      g.level === "warning" ? "Be careful. This call has scam signs." : g.level === "scam" ? "Scam signs were found." : "Listening for scam signs";
+    const headline = headlineFor(g.level, g.latest?.firedSignals ?? []);
     const topReason = g.latest?.reasonPlain;
     return (
       <>

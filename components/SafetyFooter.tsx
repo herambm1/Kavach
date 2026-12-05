@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 
 /** Full-width ink band present on every page. */
@@ -10,6 +11,9 @@ export function SafetyFooter() {
         </p>
         <p className="label-mono mt-3 text-paper/80">
           Helpline {BRAND.helpline} · {BRAND.reportSite}
+        </p>
+        <p className="label-mono mt-3 text-paper/80">
+          <Link href="/status" className="underline underline-offset-4">System status</Link>
         </p>
       </div>
     </footer>

@@ -63,12 +63,12 @@ export function buildLedger({ signals, voice, voiceUnavailable, videoUnavailable
 /** Ruled table of the independent checks. Deliberately not a grid of cards. */
 export function SignalLedger({ rows, compact = false }: { rows: LedgerRow[]; compact?: boolean }) {
   return (
-    <table className="w-full border-collapse text-left">
+    <table className="w-full table-fixed border-collapse text-left sm:table-auto">
       <caption className="sr-only">What each check found</caption>
       <thead>
         <tr className="label-mono border-b border-ink text-ink-2">
-          <th scope="col" className="py-2 pr-4 font-medium">Check</th>
-          <th scope="col" className="py-2 pr-4 font-medium">Status</th>
+          <th scope="col" className="w-[30%] py-2 pr-2 font-medium sm:w-auto sm:pr-4">Check</th>
+          <th scope="col" className="w-[32%] py-2 pr-2 font-medium sm:w-auto sm:pr-4">Status</th>
           <th scope="col" className="py-2 pr-4 font-medium">Reading</th>
           <th scope="col" className="hidden w-32 py-2 font-medium sm:table-cell">Weight</th>
         </tr>
@@ -76,9 +76,9 @@ export function SignalLedger({ rows, compact = false }: { rows: LedgerRow[]; com
       <tbody>
         {rows.map((r) => (
           <tr key={r.name} className="border-b border-rule align-top">
-            <th scope="row" className={`pr-4 font-medium ${compact ? "py-2 text-[17px]" : "py-3"}`}>{r.name}</th>
-            <td className="label-mono py-3 pr-4 text-ink-2">{r.status}</td>
-            <td className={`pr-4 text-ink-2 ${compact ? "py-2 text-[15px] leading-[22px]" : "py-3"}`}>{r.reading}</td>
+            <th scope="row" className={`pr-2 font-medium sm:pr-4 ${compact ? "py-2 text-[17px]" : "py-3"}`}>{r.name}</th>
+            <td className="label-mono break-words py-3 pr-2 text-ink-2 sm:pr-4">{r.status}</td>
+            <td className={`break-words pr-2 text-ink-2 sm:pr-4 ${compact ? "py-2 text-[15px] leading-[22px]" : "py-3"}`}>{r.reading}</td>
             <td className="hidden py-4 sm:table-cell">
               <div className="h-1 w-full bg-rule" aria-hidden>
                 <div className="h-1 bg-ink" style={{ width: `${Math.round((r.weight ?? 0) * 100)}%` }} />

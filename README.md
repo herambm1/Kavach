@@ -2,13 +2,22 @@
 
 **Spot it. Stop it. Before it costs anything.**
 
-[![Live demo](https://img.shields.io/badge/live-demo-13315C)](https://kavach.vercel.app) <!-- replace with your Vercel URL -->
+**Live app:** <!-- TODO: paste your Vercel URL -->`https://YOUR-VERCEL-URL.vercel.app`
+
+[![System status](https://img.shields.io/badge/system-status-13315C)](https://YOUR-VERCEL-URL.vercel.app/status) <!-- TODO: same URL + /status -->
 
 Kavach joins your video or voice call as a silent guardian. It listens in real time, catches scam scripts, AI-cloned voices and staged "police" video, tells you to hang up before any money moves, and rings your family's phone.
 
 Built for PromptWars x Quad Bengaluru, theme **Fraud Shield: Fighting AI-Powered Scams**, stage 02, **The Hook**.
 
-> Screenshots: `docs/landing.png`, `docs/guard.png`, `docs/check.png` (add after deploy).
+## Screenshots
+
+<!-- TODO: capture these four (see docs/README-screenshots.md), save them in docs/, and they will show here. -->
+
+| | |
+|---|---|
+| ![Landing hero](docs/01-landing-hero.png) | ![Check a recording, scam verdict](docs/02-check-scam-verdict.png) |
+| ![Guard, red takeover](docs/03-guard-takeover.png) | ![Status, all checks pass](docs/04-status-all-pass.png) |
 
 ## The problem
 
@@ -64,9 +73,11 @@ The three checks run in parallel (`Promise.allSettled`). If one fails or times o
 
 | Caller says | Signals | User sees |
 |---|---|---|
-| Friends planning dinner | No tactics, script score about 0 | "Listening for scam signs". Never red, never "safe". |
+| A real person chatting about everyday things | No tactics, script score about 0, Aletheia reads the voice as human | "Listening for scam signs". Never red, never "safe". |
 
-Note: the sample recordings are themselves AI-generated voices, so Aletheia correctly flags them. On the control sample that voice signal alone can raise Caution, but never a Scam verdict.
+**Why the control uses a real human voice.** Kavach has a real AI-voice detector (Detectif Aletheia). Every sample made with text-to-speech *is* an AI voice, so the detector is right to flag it. A control built from AI voices would therefore prove nothing about false alarms. The control sample (`normal-call-human`) is a recording of a real person's voice having an ordinary chat. In the shipped pipeline Aletheia scores it about 0.1 to 0.2, far below the 0.6 threshold, and the verdict stays at "listening".
+
+**AI voice, harmless script (extra sample).** The AI-generated dinner-plans call (`normal-call`) shows the fusion rule from the other side: the voice check alone raises **Caution** ("This voice may be an AI copy"), but with no scam script behind it the verdict can never reach **Scam**. One signal is a warning; a full alarm needs two to agree.
 
 ## Built for elderly users
 
@@ -78,7 +89,7 @@ Fusion (`lib/fusion.ts`): a **strong** signal is script >= 0.75, AI voice >= 0.8
 
 ## Try it in 30 seconds
 
-1. Open `/check`, choose **Try a sample** ("Fake police call"). Real audio runs through the real pipeline, 10 seconds at a time.
+1. Open `/check`, choose **Try a sample** ("Fake police call"). Real audio runs through the real pipeline, 10 seconds at a time. Samples: fake police call, cloned son's voice, normal call (real human voice, control), and an AI voice with a harmless script.
 2. Live: open a Google Meet or WhatsApp Web tab, open `/guard`, press **Guard my call**, pick that tab and turn on **Share tab audio** (Chrome or Edge on a computer).
 3. Optional: `/setup` to add a family contact (ntfy) and a family voice.
 
@@ -92,13 +103,13 @@ Fusion (`lib/fusion.ts`): a **strong** signal is script >= 0.75, AI voice >= 0.8
 ## Project structure
 
 ```
-app/            pages (/, /guard, /check, /setup, /how-it-works) and API routes (analyze, enroll, alert)
+app/            pages (/, /guard, /check, /setup, /how-it-works, /status) and API routes (analyze, enroll, alert, health)
 components/     AnnotatedTranscript, SignalLedger, VerdictStamp, ScamTakeover, StatusRing, ...
 hooks/          useCallGuard (state machine), useSettings
 lib/            fusion, smoothing, wav, gemini, detectif, prompts, report, ntfy, throttle, validate
 lib/audio/      capture (AudioWorklet), decodeFile, record
-scripts/        make-samples.ts and sample-scripts.ts (Gemini TTS)
-public/         pcm-worklet.js, samples/*.wav
+scripts/        make-samples.ts and sample-scripts.ts (Gemini TTS), check.ts (smoke test)
+public/         pcm-worklet.js, samples/*.wav (AI-generated, plus one real human control)
 ```
 
 ## Run locally
@@ -122,10 +133,20 @@ npm run samples              # optional: regenerate public/samples/*.wav (needs 
 
 Keys never reach the browser. `.env*` is git-ignored.
 
+## System health
+
+- `/status` runs live checks (keys present, Gemini answers, TTS model exists, Detectif key and credits, ntfy reachable) and shows PASS, WARN or FAIL. `GET /api/health` returns the same as JSON (HTTP 503 if anything fails). No key values are ever shown.
+- `npm run check` smoke-tests a running app: every page and sample file loads, then it calls `/api/health`. It exits with code 1 on failure.
+
+```bash
+npm run check                              # against http://localhost:3000
+npm run check -- https://YOUR-VERCEL-URL.vercel.app
+```
+
 ## Tests
 
 ```bash
-npm test        # fusion, smoothing, WAV encoding, validators, Detectif adapter, ntfy headers, report, throttle
+npm test        # fusion, smoothing, WAV encoding, validators, Detectif adapter, ntfy headers, report, throttle, health checks
 npm run lint
 npm run build
 ```
