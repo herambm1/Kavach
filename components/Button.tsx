@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 type Props = {
-  variant?: "primary" | "secondary" | "paper";
+  variant?: "primary" | "secondary" | "paper" | "inverse" | "ghost-light";
   size?: "md" | "lg";
   href?: string;
 } & React.ButtonHTMLAttributes<HTMLButtonElement>;
@@ -9,6 +9,8 @@ type Props = {
 const VARIANT = {
   primary: "bg-trust text-paper hover:brightness-[0.94] active:translate-y-px",
   secondary: "border border-ink bg-transparent text-ink hover:bg-paper-2 active:translate-y-px",
+  inverse: "bg-paper text-ink hover:brightness-[0.94] active:translate-y-px",
+  "ghost-light": "border border-paper bg-transparent text-paper hover:bg-paper/10 active:translate-y-px",
   paper: "bg-paper text-signal hover:brightness-[0.94] active:translate-y-px",
 } as const;
 

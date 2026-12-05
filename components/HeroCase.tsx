@@ -41,7 +41,7 @@ export function HeroCase({ lines }: { lines: TranscriptLine[] }) {
   const stamped = shown > lines.length;
 
   return (
-    <div ref={ref}>
+    <div ref={ref} className="text-ink">
       <div className="flex items-end justify-between gap-4">
         <p className="exhibit-tag label-mono min-w-0 -mb-px rounded-t-control border-b-0 bg-sheet px-3 py-2 text-ink">
           CASE 0142 · EXAMPLE CALL
@@ -51,7 +51,7 @@ export function HeroCase({ lines }: { lines: TranscriptLine[] }) {
             setShown(0);
             setRound((r) => r + 1);
           }}
-          className="label-mono mb-2 text-ink-2 underline underline-offset-4 hover:text-ink"
+          className="label-mono mb-2 text-paper/80 underline underline-offset-4 hover:text-paper"
         >
           Replay
         </button>

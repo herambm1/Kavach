@@ -4,6 +4,7 @@ import { TakeoverPreview } from "@/components/ScamTakeover";
 import { HeroCase } from "@/components/HeroCase";
 import { EvidenceThread } from "@/components/art/EvidenceThread";
 import { Magnifier } from "@/components/art/Magnifier";
+import { NoirScene } from "@/components/art/NoirScene";
 import { BRAND } from "@/lib/brand";
 import { DIGITAL_ARREST_EXAMPLE } from "@/lib/examples";
 
@@ -49,28 +50,30 @@ function Band({ children, tint = false }: { children: React.ReactNode; tint?: bo
 export default function Home() {
   return (
     <main>
-      <Band>
-      <section className="grid grid-cols-[minmax(0,1fr)] gap-12 py-14 lg:grid-cols-12 lg:py-20">
+      <div className="relative overflow-hidden border-y-2 border-ink bg-noir text-paper">
+      <NoirScene />
+      <div className="relative z-10 mx-auto max-w-[1200px] px-4">
+      <section className="grid grid-cols-[minmax(0,1fr)] gap-12 pb-28 pt-14 lg:grid-cols-12 lg:pb-32 lg:pt-20">
         <div className="lg:col-span-6">
           <h1 className="font-display text-[44px] font-semibold leading-[1.05] sm:text-[72px] sm:leading-[76px]">
             The voice sounds real. The script <em className="font-normal italic">never</em> is.
           </h1>
-          <p className="mt-6 max-w-[48ch] text-[19px] leading-[30px] text-ink-2">
+          <p className="mt-6 max-w-[48ch] text-[19px] leading-[30px] text-paper/85">
             Kavach listens to video and voice calls as they happen. It catches the scam script, the cloned voice and the fake
             officer, and tells you to hang up before any money moves.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Button href="/guard">Guard a call →</Button>
-            <Button href="/check" variant="secondary">Hear a sample scam call</Button>
+            <Button href="/guard" variant="inverse">Guard a call →</Button>
+            <Button href="/check" variant="ghost-light">Hear a sample scam call</Button>
           </div>
-          <p className="label-mono mt-8 text-ink-2">{BRAND.tagline}</p>
-          <Magnifier className="mt-10 hidden h-[340px] w-[340px] sm:block" />
+          <p className="label-mono mt-8 text-paper/70">{BRAND.tagline}</p>
         </div>
         <div className="lg:col-span-6">
           <HeroCase lines={DIGITAL_ARREST_EXAMPLE} />
         </div>
       </section>
-      </Band>
+      </div>
+      </div>
 
       <Band>
       <section className="py-14" aria-labelledby="hook-h">
@@ -111,6 +114,7 @@ export default function Home() {
             <p className="mt-4 max-w-[48ch] text-ink-2">
               If a check cannot run, the screen says so. Kavach never fills the gap with a guess.
             </p>
+            <Magnifier className="mt-8 hidden h-[300px] w-[300px] sm:block" />
           </div>
           <div className="overflow-x-auto lg:col-span-7">
             <table className="w-full border-collapse text-left">
