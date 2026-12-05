@@ -33,9 +33,9 @@ export interface AnalyzeChunkInput {
 const clamp01 = (n: unknown) => (typeof n === "number" && Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : 0);
 const orNull = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : null);
 
-/** Product rule: never tell a user a call is safe or genuine. */
-const REASSURING = /b(safe|genuine|legit|legitimate|authentic)b/i;
+const REASSURING = /\b(safe|genuine|legit|legitimate|authentic)\b/i;
 
+/** Product rule: never tell a user a call is safe or genuine. Replaces reassuring wording. */
 export function sanitizeReason(reason: string): string {
   return REASSURING.test(reason) ? "No scam signs found yet." : reason;
 }
