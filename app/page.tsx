@@ -1,8 +1,9 @@
-import { AnnotatedTranscript } from "@/components/AnnotatedTranscript";
 import { Button } from "@/components/Button";
 import { SectionLabel } from "@/components/SectionLabel";
 import { TakeoverPreview } from "@/components/ScamTakeover";
-import { VerdictStamp } from "@/components/VerdictStamp";
+import { HeroCase } from "@/components/HeroCase";
+import { EvidenceThread } from "@/components/art/EvidenceThread";
+import { Magnifier } from "@/components/art/Magnifier";
 import { BRAND } from "@/lib/brand";
 import { DIGITAL_ARREST_EXAMPLE } from "@/lib/examples";
 
@@ -35,11 +36,21 @@ const ROADMAP = [
   { status: "PLANNED", item: "Hindi and regional-language interface, and a family dashboard with alert history." },
 ];
 
+/** Full-width band holding a centred 1200px column. `tint` fills the band with the inset paper colour. */
+function Band({ children, tint = false }: { children: React.ReactNode; tint?: boolean }) {
+  return (
+    <div className={tint ? "border-y border-rule bg-paper-2" : ""}>
+      <div className="mx-auto max-w-[1200px] px-4">{children}</div>
+    </div>
+  );
+}
+
 /** Landing page: pitch, the annotated-transcript signature, how it works, setup and roadmap. */
 export default function Home() {
   return (
-    <main className="mx-auto max-w-[1200px] px-4">
-      <section className="grid gap-12 py-14 lg:grid-cols-12 lg:py-20">
+    <main>
+      <Band>
+      <section className="grid grid-cols-[minmax(0,1fr)] gap-12 py-14 lg:grid-cols-12 lg:py-20">
         <div className="lg:col-span-6">
           <h1 className="font-display text-[44px] font-semibold leading-[1.05] sm:text-[72px] sm:leading-[76px]">
             The voice sounds real. The script <em className="font-normal italic">never</em> is.
@@ -53,38 +64,42 @@ export default function Home() {
             <Button href="/check" variant="secondary">Hear a sample scam call</Button>
           </div>
           <p className="label-mono mt-8 text-ink-2">{BRAND.tagline}</p>
+          <Magnifier className="mt-10 hidden h-[340px] w-[340px] sm:block" />
         </div>
         <div className="lg:col-span-6">
-          <p className="label-mono mb-2 text-ink-2">Example call, annotated by Kavach</p>
-          <AnnotatedTranscript lines={DIGITAL_ARREST_EXAMPLE} />
-          <div className="mt-6 flex items-center justify-between gap-4">
-            <p className="max-w-[28ch] text-[15px] leading-[22px] text-ink-2">
-              A scripted example. Two checks agreed, twice in a row, so the verdict is a scam.
-            </p>
-            <VerdictStamp level="scam" />
-          </div>
+          <HeroCase lines={DIGITAL_ARREST_EXAMPLE} />
         </div>
       </section>
+      </Band>
 
+      <Band>
       <section className="py-14" aria-labelledby="hook-h">
         <SectionLabel>01 — HOW A SCAM HOOKS YOU</SectionLabel>
         <h2 id="hook-h" className="mt-4 max-w-[22ch] font-display text-[32px] font-semibold leading-[38px] sm:text-[40px] sm:leading-[46px]">
           Four moves, in the same order, every time.
         </h2>
-        <ol className="mt-8 grid border-y border-ink md:grid-cols-4">
-          {MOVES.map((m) => (
-            <li key={m.n} className="border-b border-rule p-5 last:border-b-0 md:border-b-0 md:border-r md:last:border-r-0">
-              <p className="label-mono text-ink-2">{m.n}</p>
-              <p className="mt-1 font-display text-[28px] font-semibold leading-[34px]">{m.name}</p>
-              <p className="mt-3 font-display text-[19px] italic leading-[28px] text-ink-2">{m.line}</p>
-            </li>
-          ))}
-        </ol>
+        <div className="relative mt-16">
+          <EvidenceThread />
+          <ol className="grid gap-5 md:grid-cols-4">
+            {MOVES.map((m, i) => (
+              <li
+                key={m.n}
+                className={`border border-ink bg-sheet p-5 pt-8 ${i % 2 ? "md:rotate-[0.6deg]" : "md:-rotate-[0.6deg]"}`}
+              >
+                <p className="exhibit-tag label-mono text-ink-2">EXHIBIT {m.n}</p>
+                <p className="mt-3 font-display text-[28px] font-semibold leading-[34px]">{m.name}</p>
+                <p className="mt-3 font-display text-[19px] italic leading-[28px] text-ink-2">{m.line}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
       </section>
+      </Band>
 
+      <Band tint>
       <section className="py-14" aria-labelledby="checks-h">
         <SectionLabel>02 — THREE CHECKS, ONE VERDICT</SectionLabel>
-        <div className="mt-4 grid gap-10 lg:grid-cols-12">
+        <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <h2 id="checks-h" className="font-display text-[32px] font-semibold leading-[38px] sm:text-[40px] sm:leading-[46px]">
               One suspicious word never sounds the alarm.
@@ -122,9 +137,11 @@ export default function Home() {
         </div>
       </section>
 
+      </Band>
+      <Band>
       <section className="py-14" aria-labelledby="parents-h">
         <SectionLabel>03 — BUILT FOR OUR PARENTS</SectionLabel>
-        <div className="mt-4 grid gap-10 lg:grid-cols-12">
+        <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <p className="label-mono mb-2 text-ink-2">The alarm screen, as it appears</p>
             <TakeoverPreview reason="A caller claims to be police and demands money." contactName="Rohan" />
@@ -150,9 +167,11 @@ export default function Home() {
         </div>
       </section>
 
+      </Band>
+      <Band tint>
       <section className="py-14" aria-labelledby="setup-h">
         <SectionLabel>04 — SET IT UP FOR MOM AND DAD</SectionLabel>
-        <div className="mt-4 grid gap-10 lg:grid-cols-12">
+        <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <h2 id="setup-h" className="font-display text-[32px] font-semibold leading-[38px] sm:text-[40px] sm:leading-[46px]">
               Set it up once.
@@ -182,6 +201,8 @@ export default function Home() {
         </div>
       </section>
 
+      </Band>
+      <Band>
       <section className="py-14" aria-labelledby="next-h">
         <SectionLabel>05 — WHAT&apos;S NEXT</SectionLabel>
         <h2 id="next-h" className="sr-only">Roadmap</h2>
@@ -194,6 +215,7 @@ export default function Home() {
           ))}
         </ul>
       </section>
+      </Band>
     </main>
   );
 }

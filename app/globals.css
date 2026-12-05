@@ -102,3 +102,110 @@ mark[data-tactic] {
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
+
+/* ---------- Paper stock: fine grain over the whole page, no gradients ---------- */
+:root {
+  --sheet: #fbf9f4;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.5;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.35  0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0.09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* ---------- Reveal: transcript lines are typed into the case file one by one ---------- */
+.reveal-line {
+  transition: opacity 260ms ease-out, transform 260ms ease-out;
+}
+.reveal-line[data-shown="false"] {
+  opacity: 0;
+  transform: translateY(8px);
+}
+.reveal-line[data-shown="false"] mark[data-tactic] {
+  animation: none;
+  background-size: 0 2px;
+}
+
+/* ---------- The stamp lands hard: no fade, a quick overshoot ---------- */
+@keyframes stamp-slam {
+  0% {
+    opacity: 0;
+    transform: rotate(-9deg) scale(1.9);
+  }
+  55% {
+    opacity: 1;
+    transform: rotate(-1deg) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(-2deg) scale(1);
+  }
+}
+.stamp-slam {
+  animation: stamp-slam 260ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+.stamp-hidden {
+  opacity: 0;
+}
+
+/* ---------- Evidence thread: drawn on scroll ---------- */
+.thread path.thread-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1400ms ease-in-out;
+}
+.thread[data-in="true"] path.thread-line {
+  stroke-dashoffset: 0;
+}
+.thread .pin {
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+}
+.thread[data-in="true"] .pin {
+  opacity: 1;
+}
+.thread[data-in="true"] .pin:nth-of-type(1) { transition-delay: 100ms; }
+.thread[data-in="true"] .pin:nth-of-type(2) { transition-delay: 500ms; }
+.thread[data-in="true"] .pin:nth-of-type(3) { transition-delay: 900ms; }
+.thread[data-in="true"] .pin:nth-of-type(4) { transition-delay: 1300ms; }
+
+/* ---------- Match point on the fingerprint draws itself once ---------- */
+@keyframes ring-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+.match-ring {
+  stroke-dasharray: 1;
+  animation: ring-draw 1100ms ease-out 600ms both;
+}
+
+/* ---------- Crime-scene tape ---------- */
+.tape {
+  background: var(--caution-bg);
+  color: var(--ink);
+  border-block: 2px solid var(--ink);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.tape-track {
+  display: inline-block;
+  padding-block: 8px;
+  animation: tape-run 60s linear infinite;
+}
+@keyframes tape-run {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* ---------- Evidence tags pinned to cards ---------- */
+.exhibit-tag {
+  display: inline-block;
+  border: 1px solid var(--ink);
+  background: var(--sheet);
+  padding: 2px 8px;
+}

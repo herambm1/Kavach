@@ -35,13 +35,13 @@ function renderText(line: TranscriptLine) {
  * Call transcript set in type, with manipulative phrases underlined and a margin note per line.
  * On narrow screens the notes drop beneath the line.
  */
-export function AnnotatedTranscript({ lines, large = false }: { lines: TranscriptLine[]; large?: boolean }) {
+export function AnnotatedTranscript({ lines, large = false, shown }: { lines: TranscriptLine[]; large?: boolean; shown?: number }) {
   return (
     <ol className="divide-y divide-rule border-y border-rule">
       {lines.map((line, i) => {
         const notes = line.notes ?? [...new Set(line.marks?.map((m) => m.tactic) ?? [])];
         return (
-          <li key={i} className="grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-2 py-4 md:grid-cols-[minmax(0,1fr)_220px]">
+          <li key={i} data-shown={shown === undefined ? undefined : i < shown} className={`${shown === undefined ? "" : "reveal-line "}grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-2 py-4 md:grid-cols-[minmax(0,1fr)_220px]`}>
             <div>
               <p className="label-mono text-ink-2">
                 {line.time}
