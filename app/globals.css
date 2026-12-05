@@ -137,15 +137,15 @@ body::before {
 @keyframes stamp-slam {
   0% {
     opacity: 0;
-    transform: rotate(-9deg) scale(1.9);
+    transform: rotate(-16deg) scale(1.9);
   }
   55% {
     opacity: 1;
-    transform: rotate(-1deg) scale(0.96);
+    transform: rotate(-4deg) scale(0.96);
   }
   100% {
     opacity: 1;
-    transform: rotate(-2deg) scale(1);
+    transform: rotate(-6deg) scale(1);
   }
 }
 .stamp-slam {
@@ -222,7 +222,7 @@ body::before {
 
 @keyframes rain-fall {
   from { transform: translate(0, 0); }
-  to { transform: translate(-16px, 260px); }
+  to { transform: translate(-16px, 380px); }
 }
 .rain {
   animation: rain-fall 1.1s linear infinite;

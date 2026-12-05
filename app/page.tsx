@@ -69,15 +69,50 @@ export default function Home() {
           <p className="label-mono mt-8 text-paper/70">{BRAND.tagline}</p>
         </div>
         <div className="lg:col-span-6">
-          <HeroCase lines={DIGITAL_ARREST_EXAMPLE} />
+          <HeroCase lines={[DIGITAL_ARREST_EXAMPLE[0], DIGITAL_ARREST_EXAMPLE[2], DIGITAL_ARREST_EXAMPLE[4]]} />
         </div>
       </section>
       </div>
       </div>
 
+      <Band tint>
+      <section className="py-14" aria-labelledby="setup-h">
+        <SectionLabel>01 — SET IT UP FOR MOM AND DAD</SectionLabel>
+        <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <h2 id="setup-h" className="font-display text-[32px] font-semibold leading-[38px] sm:text-[40px] sm:leading-[46px]">
+              Set it up once.
+            </h2>
+            <ol className="mt-6 space-y-5">
+              {STEPS.map((s, i) => (
+                <li key={s} className="grid grid-cols-[48px_1fr] gap-3">
+                  <span className="font-display text-[40px] font-semibold leading-none text-trust">{i + 1}</span>
+                  <p className="max-w-[56ch]">{s}</p>
+                </li>
+              ))}
+            </ol>
+            <Button href="/setup" className="mt-8">Open Family setup →</Button>
+          </div>
+          <div className="lg:col-span-5">
+            <p className="label-mono mb-2 text-ink-2">What their phone shows</p>
+            <div className="border border-ink p-5">
+              <p className="label-mono text-ink-2">NTFY · NOW</p>
+              <p className="mt-2 font-semibold">SCAM ALERT: Mom may be on a scam call</p>
+              <p className="mt-1 text-ink-2">Hang up. A caller claims to be police and demands money.</p>
+              <div className="mt-4 flex gap-3">
+                <span className="rounded-control border border-ink px-3 py-1 text-[15px]">Call 1930</span>
+                <span className="rounded-control border border-ink px-3 py-1 text-[15px]">Call Mom</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      </Band>
+
       <Band>
       <section className="py-14" aria-labelledby="hook-h">
-        <SectionLabel>01 — HOW A SCAM HOOKS YOU</SectionLabel>
+        <SectionLabel>02 — HOW A SCAM HOOKS YOU</SectionLabel>
         <h2 id="hook-h" className="mt-4 max-w-[22ch] font-display text-[32px] font-semibold leading-[38px] sm:text-[40px] sm:leading-[46px]">
           Four moves, in the same order, every time.
         </h2>
@@ -101,7 +136,7 @@ export default function Home() {
 
       <Band tint>
       <section className="py-14" aria-labelledby="checks-h">
-        <SectionLabel>02 — THREE CHECKS, ONE VERDICT</SectionLabel>
+        <SectionLabel>03 — THREE CHECKS, ONE VERDICT</SectionLabel>
         <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <h2 id="checks-h" className="font-display text-[32px] font-semibold leading-[38px] sm:text-[40px] sm:leading-[46px]">
@@ -144,7 +179,7 @@ export default function Home() {
       </Band>
       <Band>
       <section className="py-14" aria-labelledby="parents-h">
-        <SectionLabel>03 — BUILT FOR OUR PARENTS</SectionLabel>
+        <SectionLabel>04 — BUILT FOR OUR PARENTS</SectionLabel>
         <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <p className="label-mono mb-2 text-ink-2">The alarm screen, as it appears</p>
@@ -167,40 +202,6 @@ export default function Home() {
                 </li>
               ))}
             </ul>
-          </div>
-        </div>
-      </section>
-
-      </Band>
-      <Band tint>
-      <section className="py-14" aria-labelledby="setup-h">
-        <SectionLabel>04 — SET IT UP FOR MOM AND DAD</SectionLabel>
-        <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-7">
-            <h2 id="setup-h" className="font-display text-[32px] font-semibold leading-[38px] sm:text-[40px] sm:leading-[46px]">
-              Set it up once.
-            </h2>
-            <ol className="mt-6 space-y-5">
-              {STEPS.map((s, i) => (
-                <li key={s} className="grid grid-cols-[48px_1fr] gap-3">
-                  <span className="font-display text-[40px] font-semibold leading-none text-trust">{i + 1}</span>
-                  <p className="max-w-[56ch]">{s}</p>
-                </li>
-              ))}
-            </ol>
-            <Button href="/setup" className="mt-8">Open Family setup →</Button>
-          </div>
-          <div className="lg:col-span-5">
-            <p className="label-mono mb-2 text-ink-2">What their phone shows</p>
-            <div className="border border-ink p-5">
-              <p className="label-mono text-ink-2">NTFY · NOW</p>
-              <p className="mt-2 font-semibold">SCAM ALERT: Mom may be on a scam call</p>
-              <p className="mt-1 text-ink-2">Hang up. A caller claims to be police and demands money.</p>
-              <div className="mt-4 flex gap-3">
-                <span className="rounded-control border border-ink px-3 py-1 text-[15px]">Call 1930</span>
-                <span className="rounded-control border border-ink px-3 py-1 text-[15px]">Call Mom</span>
-              </div>
-            </div>
           </div>
         </div>
       </section>
